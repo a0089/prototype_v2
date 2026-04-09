@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <title>Bahwra — Halal Micro-investment Platform</title>
+    <meta name="description" content="Shariah-compliant micro-investments for Muslim East Africans. Invest in Sukuk and Mudarabah funds from as little as KES 100.">
+    <meta name="theme-color" content="#C8A96E">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ========== COLOR THEME ========== */
+        :root {
+            --gold: #C8A96E;
+            --gold-light: #E4C99A;
+            --gold-dark: #8B6B3D;
+            --emerald: #1A7A5E;
+            --emerald-light: #2ECC9A;
+            --red: #E5534B;
+            --bg-primary: #FFFFFF;
+            --bg-secondary: #F8F7F4;
+            --bg-tertiary: #F2EFE8;
+            --border-subtle: #E8E4DB;
+            --text-primary: #1A1A1A;
+            --text-secondary: #5C5346;
+            --text-tertiary: #8A7F6F;
+            --card-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        body.dark {
+            --bg-primary: #0D1117;
+            --bg-secondary: #141A22;
+            --bg-tertiary: #080B0F;
+            --border-subtle: #232D3B;
+            --text-primary: #FFFFFF;
+            --text-secondary: #D1CEC6;
+            --text-tertiary: #8A8580;
+            --card-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Inter', 'Segoe UI', sans-serif;
+            background: var(--bg-tertiary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            transition: background 0.2s ease;
+        }
+
+        .phone-frame {
+            max-width: 390px;
+            width: 100%;
+            min-height: 700px;
+            background: var(--bg-tertiary);
+            border-radius: 40px;
+            overflow: hidden;
+            border: 0.5px solid var(--border-subtle);
+            box-shadow: 0 25px 45px -12px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* Screens */
+        .screen {
+            display: none;
+            flex-direction: column;
+            flex: 1;
+            overflow-y: auto;
+        }
+        .screen.active { display: flex; }
+
+        .screen::-webkit-scrollbar { width: 4px; }
+        .screen::-webkit-scrollbar-track { background: transparent; }
+        .screen::-webkit-scrollbar-thumb { background: var(--border-subtle); border-radius: 10px; }
+
+        /* Status Bar */
+        .status-bar {
+            background: var(--bg-primary);
+            padding: 10px 20px 6px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            border-bottom: 0.5px solid var(--border-subtle);
+        }
+
+        /* Header */
+        .main-header {
+            background: var(--bg-primary);
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 0.5px solid var(--border-subtle);
+        }
+        .greeting-text { font-size: 12px; color: var(--text-secondary); }
+        .user-name { font-size: 16px; font-weight: 600; color: var(--text-primary); }
+        .header-actions { display: flex; gap: 12px; align-items: center; }
+        .theme-btn {
+            background: var(--bg-secondary);
+            border: 0.5px solid var(--border-subtle);
+            border-radius: 30px;
+            padding: 6px 12px;
+            font-size: 11px;
+            font-weight: 500;
+            cursor: pointer;
+            color: var(--text-primary);
+        }
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            background: var(--bg-primary);
+            border-top: 0.5px solid var(--border-subtle);
+            display: flex;
+            padding: 8px 0 14px;
+            flex-shrink: 0;
+        }
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-size: 10px;
+            font-weight: 500;
+        }
+        .nav-item.active { color: var(--gold); }
+        .nav-icon { font-size: 20px; }
+
+        /* Cards */
+        .card {
+            background: var(--bg-primary);
+            margin: 8px 12px;
+            border-radius: 24px;
+            border: 0.5px solid var(--border-subtle);
+            padding: 18px;
+            box-shadow: var(--card-shadow);
+        }
+        .mini-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin: 8px 12px;
+        }
+        .metric-card {
+            background: var(--bg-secondary);
+            border-radius: 18px;
+            padding: 14px;
+        }
+        .label { font-size: 11px; font-weight: 500; color: var(--text-secondary); margin-bottom: 6px; }
+        .big-number { font-size: 28px; font-weight: 700; color: var(--text-primary); }
+        .positive { color: var(--emerald-light); }
+        .divider { border: none; border-top: 0.5px solid var(--border-subtle); margin: 14px 0; }
+
+        .product-card {
+            background: var(--bg-primary);
+            margin: 8px 12px;
+            border-radius: 20px;
+            border: 0.5px solid var(--border-subtle);
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+        .product-card:active { background: var(--bg-secondary); }
+        .product-name { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+        .product-sub { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+        .product-rate { font-size: 16px; font-weight: 700; color: var(--gold); }
+
+        .badge {
+            display: inline-block;
+            font-size: 10px;
+            padding: 3px 10px;
+            border-radius: 30px;
+            font-weight: 600;
+        }
+        .badge-gold { background: rgba(200,169,110,0.12); color: var(--gold); }
+        .badge-green { background: rgba(46,204,154,0.12); color: var(--emerald-light); }
+
+        .tx-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 0.5px solid var(--border-subtle);
+        }
+        .tx-row:last-child { border-bottom: none; }
+        .tx-left { display: flex; align-items: center; gap: 12px; }
+        .tx-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            background: rgba(200,169,110,0.1);
+        }
+        .tx-title { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+        .tx-date { font-size: 10px; color: var(--text-secondary); margin-top: 2px; }
+        .tx-amount { font-size: 13px; font-weight: 600; }
+        .tx-amount.negative { color: var(--text-primary); }
+        .tx-amount.positive { color: var(--emerald-light); }
+
+        .btn {
+            border: none;
+            border-radius: 16px;
+            padding: 15px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            width: calc(100% - 24px);
+            margin: 8px 12px;
+        }
+        .btn-primary { background: linear-gradient(135deg, var(--gold), var(--gold-dark)); color: white; }
+        .btn-secondary { background: var(--bg-secondary); color: var(--text-primary); border: 0.5px solid var(--border-subtle); }
+
+        .kyc-banner {
+            background: linear-gradient(135deg, rgba(200,169,110,0.08), rgba(200,169,110,0.03));
+            border-radius: 18px;
+            padding: 12px 16px;
+            margin: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 0.5px solid rgba(200,169,110,0.25);
+        }
+        .kyc-text { font-size: 12px; color: var(--gold); flex: 1; font-weight: 500; }
+        .kyc-btn {
+            background: var(--gold-dark);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 6px 14px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .donut-wrap { width: 100px; height: 100px; flex-shrink: 0; }
+        .legend-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 12px; }
+        .legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+        .legend-label { flex: 1; color: var(--text-secondary); }
+        .legend-value { font-weight: 600; color: var(--text-primary); }
+
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 0;
+            border-bottom: 0.5px solid var(--border-subtle);
+            font-size: 13px;
+            color: var(--text-primary);
+        }
+        .small-note { font-size: 10px; color: var(--text-tertiary); text-align: center; margin: 12px; }
+        .section-title { font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 14px; }
+        .spacer { height: 8px; }
+        .clickable { cursor: pointer; }
+
+        /* Onboarding styles */
+        .onboarding-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 40px 24px;
+        }
+        .logo-large {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+        .logo-mark-large {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--bg-primary);
+        }
+        .input-field {
+            background: var(--bg-secondary);
+            border: 0.5px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 16px;
+            width: 100%;
+            font-size: 15px;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+            font-family: inherit;
+        }
+        .otp-group {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        .otp-box {
+            width: 52px;
+            height: 60px;
+            background: var(--bg-secondary);
+            border: 0.5px solid var(--border-subtle);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .pin-dots {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            margin: 24px 0;
+        }
+        .pin-dot {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--border-subtle);
+        }
+        .pin-dot.filled { background: var(--gold); }
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+        .step-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--border-subtle);
+        }
+        .step-dot.active { background: var(--gold); width: 24px; border-radius: 4px; }
+        .step-dot.completed { background: var(--emerald-light); }
+        .pin-key {
+            background: var(--bg-secondary);
+            border-radius: 60px;
+            padding: 16px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+<div class="phone-frame">
+
+    <!-- SPLASH / ONBOARDING SCREEN -->
+    <div id="splashScreen" class="screen active">
+        <div class="onboarding-container">
+            <div class="logo-large">
+                <div class="logo-mark-large">BH</div>
+                <div style="font-size: 28px; font-weight: 800; color: var(--gold);">BAHWRA</div>
+                <div style="font-size: 13px; color: var(--text-secondary); margin-top: 4px;">بهرة</div>
+            </div>
+            <div style="text-align: center; margin-bottom: 40px;">
+                <div style="font-size: 14px; color: var(--text-secondary);">Halal micro-investments for Muslim East Africans</div>
+                <div style="font-size: 11px; color: var(--text-tertiary); margin-top: 8px;">Shariah-certified by the SSB · Regulated by CBK</div>
+            </div>
+            <button class="btn btn-primary" id="startSignupBtn" style="margin: 0 0 12px 0;">Get Started</button>
+            <button class="btn btn-secondary" id="startLoginBtn" style="margin: 0;">Sign In</button>
+        </div>
+    </div>
+
+    <!-- PHONE NUMBER SCREEN -->
+    <div id="phoneScreen" class="screen">
+        <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
+        <div class="onboarding-container" style="justify-content: flex-start; padding-top: 20px;">
+            <div class="step-indicator"><div class="step-dot active"></div><div class="step-dot"></div><div class="step-dot"></div><div class="step-dot"></div></div>
+            <div style="font-size: 24px; font-weight: 700; color: var(--text-primary); margin: 20px 0 8px;">Enter your phone number</div>
+            <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 24px;">We'll send you a one-time code to verify</div>
+            <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 8px;">
+                <div style="background: var(--bg-secondary); border: 0.5px solid var(--border-subtle); border-radius: 16px; padding: 14px; font-size: 14px;">🇰🇪 +254</div>
+                <input type="tel" id="phoneInput" class="input-field" style="margin:0;" placeholder="712 345 678" value="712 345 678">
+            </div>
+            <div style="font-size: 11px; color: var(--text-tertiary); margin-bottom: 24px;">Kenya (+254) and Tanzania (+255) supported</div>
+            <div class="label" style="margin-bottom: 4px;">Referral code (optional)</div>
+            <input type="text" id="referralInput" class="input-field" placeholder="e.g. AHMED8K2">
+            <button class="btn btn-primary" id="sendOtpBtn">Send Code</button>
+        </div>
+    </div>
+
+    <!-- OTP SCREEN -->
+    <div id="otpScreen" class="screen">
+        <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
+        <div class="onboarding-container" style="justify-content: flex-start; padding-top: 20px;">
+            <div class="step-indicator"><div class="step-dot completed"></div><div class="step-dot active"></div><div class="step-dot"></div><div class="step-dot"></div></div>
+            <div style="font-size: 24px; font-weight: 700; color: var(--text-primary); margin: 20px 0 8px;">Enter OTP</div>
+            <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">6-digit code sent to +254 712 345 678</div>
+            <div class="otp-group" id="otpGroup">
+                <div class="otp-box" data-idx="0">3</div>
+                <div class="otp-box" data-idx="1">7</div>
+                <div class="otp-box" data-idx="2">4</div>
+                <div class="otp-box" data-idx="3">1</div>
+                <div class="otp-box" data-idx="4"></div>
+                <div class="otp-box" data-idx="5"></div>
+            </div>
+            <div style="font-size: 12px; color: var(--gold); margin-bottom: 24px; cursor: pointer;" id="resendOtp">Resend code in 0:45</div>
+            <button class="btn btn-primary" id="verifyOtpBtn">Verify</button>
+        </div>
+    </div>
+
+    <!-- NAME & LANGUAGE SCREEN -->
+    <div id="nameScreen" class="screen">
+        <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
+        <div class="onboarding-container" style="justify-content: flex-start; padding-top: 20px;">
+            <div class="step-indicator"><div class="step-dot completed"></div><div class="step-dot completed"></div><div class="step-dot active"></div><div class="step-dot"></div></div>
+            <div style="font-size: 24px; font-weight: 700; color: var(--text-primary); margin: 20px 0 8px;">Set up your profile</div>
+            <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 24px;">Tell us your name and preferred language</div>
+            <div class="label" style="margin-bottom: 4px;">Full name</div>
+            <input type="text" id="fullNameInput" class="input-field" placeholder="e.g. Ahmed Mwangi" value="Ahmed Mwangi">
+            <div class="label" style="margin-bottom: 8px;">App language</div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px;">
+                <div id="langSw" style="border: 2px solid var(--gold); background: rgba(200,169,110,0.08); border-radius: 16px; padding: 12px; text-align: center; cursor: pointer;"><div style="font-size: 16px; margin-bottom: 4px;">🇰🇪</div><div style="font-weight: 600; color: var(--gold);">Kiswahili</div></div>
+                <div id="langEn" style="border: 0.5px solid var(--border-subtle); border-radius: 16px; padding: 12px; text-align: center; cursor: pointer;"><div style="font-size: 16px; margin-bottom: 4px;">🇬🇧</div><div>English</div></div>
+            </div>
+            <button class="btn btn-primary" id="continueToPinBtn">Continue</button>
+        </div>
+    </div>
+
+    <!-- SET PIN SCREEN -->
+    <div id="pinSetupScreen" class="screen">
+        <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
+        <div class="onboarding-container" style="justify-content: flex-start; padding-top: 20px;">
+            <div class="step-indicator"><div class="step-dot completed"></div><div class="step-dot completed"></div><div class="step-dot completed"></div><div class="step-dot active"></div></div>
+            <div style="font-size: 24px; font-weight: 700; color: var(--text-primary); margin: 20px 0 8px;">Create your investment PIN</div>
+            <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 20px;">4-digit PIN used to authorise all transactions</div>
+            <div class="pin-dots" id="pinDots"><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div></div>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0;">
+                <div class="pin-key" data-num="1">1</div><div class="pin-key" data-num="2">2</div><div class="pin-key" data-num="3">3</div>
+                <div class="pin-key" data-num="4">4</div><div class="pin-key" data-num="5">5</div><div class="pin-key" data-num="6">6</div>
+                <div class="pin-key" data-num="7">7</div><div class="pin-key" data-num="8">8</div><div class="pin-key" data-num="9">9</div>
+                <div></div><div class="pin-key" data-num="0">0</div><div class="pin-key" data-num="del">⌫</div>
+            </div>
+            <button class="btn btn-primary" id="finishSetupBtn">Set PIN & Finish</button>
+        </div>
+    </div>
+
+    <!-- MAIN HOME SCREEN (Original Dashboard) -->
+    <div id="homeScreen" class="screen">
+        <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
+        <div class="main-header">
+            <div><div class="greeting-text">As-salamu alaykum</div><div class="user-name" id="homeUserName">Ahmed Mwangi</div></div>
+            <div class="header-actions">
+                <button class="theme-btn" id="themeToggleBtn">Light / Dark</button>
+                <div class="avatar">AM</div>
+            </div>
+        </div>
+        <div class="kyc-banner"><span>🕌</span><span class="kyc-text">Complete KYC to unlock full investing (Tier 2)</span><button class="kyc-btn" id="kycFromHome">Verify</button></div>
+        <div class="card"><div class="label">Total portfolio value</div><div class="big-number">KES 24,580</div><div class="positive">+KES 312 this month (1.3%)</div><div class="divider"></div>
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <svg class="donut-wrap" viewBox="0 0 100 100"><circle cx="50" cy="50" r="36" fill="none" stroke="var(--border-subtle)" stroke-width="16"/><circle cx="50" cy="50" r="36" fill="none" stroke="var(--gold)" stroke-width="16" stroke-dasharray="142 84" stroke-dashoffset="-56"/><circle cx="50" cy="50" r="36" fill="none" stroke="var(--emerald-light)" stroke-width="16" stroke-dasharray="84 142" stroke-dashoffset="-198"/><text x="50" y="46" text-anchor="middle" font-size="9" fill="var(--text-tertiary)">2 funds</text><text x="50" y="60" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">KES</text></svg>
+                <div style="flex:1"><div class="legend-row"><div class="legend-dot" style="background:var(--gold)"></div><span class="legend-label">Sukuk Liquid</span><span class="legend-value">KES 14,900</span></div><div class="legend-row"><div class="legend-dot" style="background:var(--emerald-light)"></div><span class="legend-label">Mudarabah 3M</span><span class="legend-value">KES 9,680</span></div></div>
+            </div>
+        </div>
+        <div class="mini-grid"><div class="metric-card"><div class="label">Wallet balance</div><div class="big-number" style="font-size:22px">KES 1,240</div></div><div class="metric-card"><div class="label">Total returns</div><div class="big-number" style="font-size:22px; color:var(--emerald-light)">+KES 580</div></div></div>
+        <button class="btn btn-primary" id="investFromHome">+ Invest now</button>
+        <div style="padding: 0 12px;"><div class="label" style="font-weight:600">Recent transactions</div></div>
+        <div class="card" style="padding: 4px 16px;">
+            <div class="tx-row"><div class="tx-left"><div class="tx-icon">↑</div><div><div class="tx-title">Invest — Sukuk Liquid</div><div class="tx-date">7 Apr · M-Pesa</div></div></div><div><div class="tx-amount negative">-KES 2,000</div></div></div>
+            <div class="tx-row"><div class="tx-left"><div class="tx-icon" style="background:rgba(46,204,154,0.12)">↓</div><div><div class="tx-title">Profit distribution</div><div class="tx-date">1 Apr</div></div></div><div><div class="tx-amount positive">+KES 198</div></div></div>
+            <div class="tx-row"><div class="tx-left"><div class="tx-icon">↑</div><div><div class="tx-title">Invest — Mudarabah 3M</div><div class="tx-date">28 Mar</div></div></div><div><div class="tx-amount negative">-KES 5,000</div></div></div>
+        </div>
+        <div class="spacer"></div>
+    </div>
+
+    <!-- INVEST SCREEN -->
+    <div id="investScreen" class="screen">
+        <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
+        <div class="main-header"><div><div class="greeting-text">Shariah-certified</div><div class="user-name">Products</div></div><div class="avatar clickable" id="backHomeFromInvest" style="cursor:pointer">←</div></div>
+        <div class="product-card"><div><div class="product-name">Sukuk Liquid Fund</div><div class="product-sub">Min. KES 100 · No lock-in</div><div class="badge badge-gold" style="margin-top:6px">Sukuk</div></div><div class="product-rate">9.8% p.a.</div></div>
+        <div class="product-card"><div><div class="product-name">Mudarabah 3-Month</div><div class="product-sub">Min. KES 500 · 90-day lock</div><div class="badge badge-green" style="margin-top:6px">Mudarabah</div></div><div class="product-rate">11.5% p.a.</div></div>
+        <div class="card"><div class="section-title">Zakat calculator</div><div class="setting-row"><span>Zakat due (2.5%)</span><span class="positive">KES 614.50</span></div><button class="btn btn-secondary" id="zakatDemo">Donate Zakat</button></div>
+        <div class="small-note">Shariah-certified by SSB · AAOIFI standards</div>
+    </div>
+
+    <!-- HISTORY SCREEN -->
+    <div id="historyScreen" class="screen">
+        <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
+        <div class="main-header"><div><div class="greeting-text">Transaction</div><div class="user-name">History</div></div><div class="avatar clickable" id="backHomeFromHistory" style="cursor:pointer">←</div></div>
+        <div class="card"><div class="section-title">April 2026</div>
+            <div class="tx-row"><div class="tx-left"><div class="tx-icon">↑</div><div><div class="tx-title">Invest — Sukuk Liquid</div><div class="tx-date">7 Apr · M-Pesa</div></div></div><div>-KES 2,000</div></div>
+            <div class="tx-row"><div class="tx-left"><div class="tx-icon">↓</div><div><div class="tx-title">Profit distribution</div><div class="tx-date">1 Apr</div></div></div><div class="positive">+KES 198</div></div>
+            <div class="section-title" style="margin-top:10px">March 2026</div>
+            <div class="tx-row"><div class="tx-left"><div class="tx-icon">↑</div><div><div class="tx-title">Invest — Mudarabah 3M</div><div class="tx-date">28 Mar</div></div></div><div>-KES 5,000</div></div>
+            <div class="tx-row"><div class="tx-left"><div class="tx-icon">+</div><div><div class="tx-title">M-Pesa deposit</div><div class="tx-date">25 Mar</div></div></div><div class="positive">+KES 5,000</div></div>
+        </div>
+    </div>
+
+    <!-- PROFILE SCREEN -->
+    <div id="profileScreen" class="screen">
+        <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
+        <div class="main-header"><div><div class="greeting-text">My account</div><div class="user-name">Ahmed</div></div><div class="avatar clickable" id="backHomeFromProfile" style="cursor:pointer">←</div></div>
+        <div class="card"><div class="setting-row"><span>Referral code</span><span>AHMED8K2</span></div><div class="setting-row clickable" id="kycFromProfile"><span>KYC upgrade</span><span style="color:var(--gold)">Complete Tier 2 →</span></div><div class="setting-row clickable" id="changePinRow"><span>Investment PIN</span><span>Change →</span></div><div class="setting-row"><span>Biometric login</span><span>Disabled</span></div><div class="setting-row"><span>Language</span><span>Kiswahili / English</span></div></div>
+        <div class="card"><div class="section-title">Shariah & compliance</div><div class="setting-row clickable" id="shariahCertBtn"><span>Shariah certificate</span><span style="color:var(--gold)">View PDF →</span></div><div class="setting-row clickable" id="zakatCertBtn"><span>Zakat certificate</span><span style="color:var(--gold)">Download →</span></div></div>
+        <button class="btn btn-secondary" id="logoutBtn" style="background:rgba(229,83,75,0.12); color:var(--red);">Sign out / Logout</button>
+        <div class="small-note">Bahwra v1.0 · Regulated by CBK · Shariah SSB certified</div>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item" data-nav="home"><span class="nav-icon">🏠</span><span>Home</span></div>
+        <div class="nav-item" data-nav="invest"><span class="nav-icon">📈</span><span>Invest</span></div>
+        <div class="nav-item" data-nav="history"><span class="nav-icon">📜</span><span>History</span></div>
+        <div class="nav-item" data-nav="profile"><span class="nav-icon">👤</span><span>Profile</span></div>
+    </div>
+</div>
+
+<script>
+    // Theme Toggle
+    const themeBtn = document.getElementById('themeToggleBtn');
+    function setTheme(theme) { if(theme==='dark'){ document.body.classList.add('dark'); localStorage.setItem('theme','dark'); } else { document.body.classList.remove('dark'); localStorage.setItem('theme','light'); } }
+    setTheme(localStorage.getItem('theme') === 'dark' ? 'dark' : 'light');
+    if(themeBtn) themeBtn.addEventListener('click', () => setTheme(document.body.classList.contains('dark') ? 'light' : 'dark'));
+
+    // Screen Navigation
+    function showScreen(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById(id)?.classList.add('active'); }
+
+    // Onboarding State
+    let pinInput = [];
+    let currentUserName = 'Ahmed Mwangi';
+
+    // Splash buttons
+    document.getElementById('startSignupBtn')?.addEventListener('click', () => showScreen('phoneScreen'));
+    document.getElementById('startLoginBtn')?.addEventListener('click', () => showScreen('phoneScreen'));
+    document.getElementById('sendOtpBtn')?.addEventListener('click', () => showScreen('otpScreen'));
+    document.getElementById('verifyOtpBtn')?.addEventListener('click', () => showScreen('nameScreen'));
+    document.getElementById('continueToPinBtn')?.addEventListener('click', () => { const nameInput = document.getElementById('fullNameInput'); if(nameInput && nameInput.value.trim()) currentUserName = nameInput.value.trim(); document.getElementById('homeUserName').innerText = currentUserName; showScreen('pinSetupScreen'); });
+    document.getElementById('finishSetupBtn')?.addEventListener('click', () => { if(pinInput.length === 4) { alert('Account created successfully! Welcome to Bahwra.'); showScreen('homeScreen'); } else alert('Please enter a 4-digit PIN'); });
+
+    // PIN Pad
+    document.querySelectorAll('.pin-key').forEach(key => { key.addEventListener('click', () => { const num = key.getAttribute('data-num'); if(num === 'del') { pinInput.pop(); } else if(num && pinInput.length < 4) { pinInput.push(num); } updatePinDots(); }); });
+    function updatePinDots() { const dots = document.querySelectorAll('.pin-dot'); dots.forEach((dot, i) => { if(i < pinInput.length) dot.classList.add('filled'); else dot.classList.remove('filled'); }); }
+
+    // Language Selection
+    document.getElementById('langSw')?.addEventListener('click', () => { document.getElementById('langSw').style.border='2px solid var(--gold)'; document.getElementById('langEn').style.border='0.5px solid var(--border-subtle)'; });
+    document.getElementById('langEn')?.addEventListener('click', () => { document.getElementById('langEn').style.border='2px solid var(--gold)'; document.getElementById('langSw').style.border='0.5px solid var(--border-subtle)'; });
+
+    // Bottom Navigation
+    document.querySelectorAll('.nav-item').forEach(btn => { btn.addEventListener('click', () => { const target = btn.getAttribute('data-nav'); if(target === 'home') showScreen('homeScreen'); else if(target === 'invest') showScreen('investScreen'); else if(target === 'history') showScreen('historyScreen'); else if(target === 'profile') showScreen('profileScreen'); }); });
+
+    // Action Buttons
+    document.getElementById('investFromHome')?.addEventListener('click', () => showScreen('investScreen'));
+    document.getElementById('backHomeFromInvest')?.addEventListener('click', () => showScreen('homeScreen'));
+    document.getElementById('backHomeFromHistory')?.addEventListener('click', () => showScreen('homeScreen'));
+    document.getElementById('backHomeFromProfile')?.addEventListener('click', () => showScreen('homeScreen'));
+    document.getElementById('kycFromHome')?.addEventListener('click', () => alert('KYC Tier 2 approved. Investment limit increased to KES 300,000/day. Shariah compliant.'));
+    document.getElementById('kycFromProfile')?.addEventListener('click', () => alert('KYC upgrade: Submit National ID and selfie. Smile Identity verification.'));
+    document.getElementById('zakatDemo')?.addEventListener('click', () => alert('Zakat donation of KES 614.50 to Al-Khair Foundation Kenya. JazakAllah Khayr!'));
+    document.getElementById('shariahCertBtn')?.addEventListener('click', () => alert('Shariah Supervisory Board certificate: SSB-2024-001. AAOIFI FAS 7. Valid until Dec 2026.'));
+    document.getElementById('zakatCertBtn')?.addEventListener('click', () => alert('Zakat certificate for KES 614.50 (April 2026). Donated to Kenya Muslim Relief. PDF ready.'));
+    document.getElementById('changePinRow')?.addEventListener('click', () => alert('PIN change flow: OTP verification required. New PIN must be 4 digits.'));
+    document.getElementById('resendOtp')?.addEventListener('click', () => alert('OTP resent to +254712345678'));
+    document.getElementById('logoutBtn')?.addEventListener('click', () => { if(confirm('Sign out from Bahwra?')) { pinInput = []; showScreen('splashScreen'); } });
+</script>
+</body>
+</html>
